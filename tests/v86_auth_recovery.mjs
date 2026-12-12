@@ -9,6 +9,6 @@ assert.match(js,/location\.reload\(\)/);
 assert.doesNotMatch(js,/setInterval\([^)]*location\.reload/);
 assert.match(html,/id="retrySecurityBtn"/);
 assert.match(html,/id="reloadPageBtn"/);
-assert.match(html,/auth\.js\?v=9\.6\.0/);
-assert.match(sw,/temanchat-v96-bottom-tabs-quick-call/);
+assert.match(html,/auth\.js\?v=9\.9\.7/);
+assert.match(sw,/temanchat-v997-whatsapp-pilot/);
 console.log('PASS V8.6: Turnstile readiness, bounded retry, recovery actions and cache version');
