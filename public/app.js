@@ -984,15 +984,16 @@ $('settingsBtn').onclick=()=>{
  modal(tcPage==='account'?'Akun Saya':'Pengaturan TemanChat',me?`${me.display_name} (@${me.username})`:'');
  if(me?.is_admin)$('modalDesc').append(' ',officialBadge());
  const root=$('modalContent'),wrap=element('div','tc-settings'),label=element('label','','Penyimpanan media penerima');
- const aboutBtn=element('button','tc-media-action tc-about-entry','ⓘ Tentang TemanChat · Versi 9.9.7');
+ const aboutBtn=element('button','tc-media-action tc-about-entry','ⓘ Tentang TemanChat · Versi 10.0 Beta');
  aboutBtn.type='button';aboutBtn.onclick=()=>{
-  modal('Tentang TemanChat V9.9.7','PWA TemanChat untuk pesan, panggilan suara, dan video.');
+  modal('Tentang TemanChat V9.9.7 + Bot Platform V10.0 Beta','PWA TemanChat untuk pesan, panggilan suara, dan video.');
   const c=$('modalContent');
   c.append(element('p','tc-about-paragraph','Panggilan masuk memakai Web Push dan dapat mengirim maksimal empat pengingat selama belum dijawab. Notifikasi bisa dipengaruhi pengaturan izin, baterai, atau kebijakan perangkat.'));
   c.append(element('p','tc-about-paragraph','Mode Otomatis saat akses disetujui memakai relay TURN seperti Mode Jarak Jauh. Mode Lokal tetap bisa dipilih manual dari Pengaturan.'));
   c.append(element('p','tc-about-paragraph','iPhone: buka melalui Safari → Bagikan → Tambahkan ke Layar Utama. Browser iPhone tidak menyediakan popup instalasi otomatis seperti Android.'));
   const refresh=element('button','primary','↻ Muat ulang aplikasi');refresh.type='button';refresh.onclick=()=>location.reload();c.append(refresh);
  };wrap.append(aboutBtn);
+ const botEntry=element('button','tc-media-action',me?.is_admin?'🤖 Bot Manager':'🤖 Preferensi bot');botEntry.type='button';botEntry.onclick=()=>location.assign('/bots.html');wrap.append(botEntry);
  const refreshSettings=element('button','tc-media-action','↻ Perbarui aplikasi');refreshSettings.type='button';refreshSettings.onclick=()=>location.reload();wrap.append(refreshSettings);
  const waButton=element('button','tc-media-action','◉ WhatsApp Terhubung (Percobaan)');waButton.type='button';waButton.onclick=()=>window.TCWhatsApp?.open();wrap.append(waButton);
  const shareSettings=element('button','primary','↗ Bagikan TemanChat');shareSettings.type='button';shareSettings.onclick=()=>{ $('modal').close(); window.TCShare?.open(); };wrap.append(shareSettings);

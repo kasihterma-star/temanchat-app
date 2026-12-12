@@ -1,3 +1,4 @@
+import { handleBots } from './bots.js';
 import { handleWhatsApp } from './whatsapp.js';
 import { pushApi, sendPush, sendRingingCallPushes } from './push.js';
 import { handleGoogle } from './google-drive.js';
@@ -178,6 +179,10 @@ export default {
       return reply({ok:Object.values(checks).every(c=>c.ready),checks});
     }
     if(path==='/api/features'&&request.method==='GET')return reply({ok:true,version:'7.4.0',media:!!env.MEDIA,chat:true,calls:true,googleDriveClientConfigured:Boolean(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET)});
+    if(path.startsWith('/api/bots/')){
+      const me=path==='/api/bots/send'?null:await userSession(request,env);
+      return await handleBots(request,env,ctx,me,!!(me&&publicUser(me,env).is_admin),allowOrigin(request));
+    }
     if(path.startsWith('/api/wa/'))return handleWhatsApp(request,env,await userSession(request,env));
     if(path==='/api/auth/config'&&request.method==='GET')return reply({siteKey:SITE_KEY,authReady:Boolean(env.DB&&env.RESEND_API_KEY&&env.TURNSTILE_SECRET_KEY)});
     if(path==='/api/auth/me'&&request.method==='GET'){

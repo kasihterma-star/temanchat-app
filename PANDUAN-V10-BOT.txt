@@ -1,0 +1,60 @@
+TEMANCHAT V10.0 BETA 1 — BOT PLATFORM
+===================================
+Paket uji tahap 1. Berdasarkan V9.9.7-beta asli. Tidak termasuk Worker
+MyFlix Server Monitor, email monitoring, Docker agent, webhook masuk,
+foto profil bot, atau publikasi Docker Hub. Tidak ada deployment otomatis.
+
+Pemasangan aman:
+1. Buat branch GitHub uji dari versi produksi. Simpan commit/ZIP asli.
+2. Buat Worker staging terpisah dengan database D1 uji (salin struktur lama,
+   jangan pakai D1/R2 produksi untuk pengujian). Konfigurasi wrangler.jsonc
+   pada staging: nama Worker, DB dan R2 uji. HOST di src/index.js harus
+   sesuai hostname staging agar origin dan Turnstile valid. Konfigurasi
+   Turnstile, admin TC_CALL_ADMIN_EMAIL, dan secret yang diperlukan di staging.
+   Jangan commit token, secret, atau data pengguna.
+3. Pada lokal dengan Node.js 22.16+ jalankan npm run check. Paket ini telah
+   lulus pengujian tersebut, termasuk simulasi SQLite dari skema lama.
+4. Deploy branch uji melalui Cloudflare. Login akun admin, masuk Pengaturan
+   > Bot Manager (atau buka /bots.html). Buat MyFlix Monitor, username
+   myflix_monitor, lalu simpan token ke tempat aman. Bot muncul sebagai
+   MyFlix Monitor [Bot] di percakapan. Bot tidak memiliki login password.
+5. Pilih sampai 10 akun penerima yang setuju menerima pesan, simpan. Atur
+   notifikasi offline/online/daily. Laporan harian default tidak aktif.
+   Pengguna dapat memblokir bot via Pengaturan > Preferensi bot.
+6. Tes API dengan contoh berikut dari terminal (alamat staging dan token
+   diisi sendiri; jangan share token). Gunakan eventId baru untuk tes baru.
+   read -rs -p 'Token bot: ' BOT_TOKEN; echo
+   curl -sS -X POST 'https://HOST-STAGING/api/bots/send' \
+     -H "Authorization: Bearer $BOT_TOKEN" \
+     -H 'Content-Type: application/json' \
+     --data '{"kind":"test","eventId":"test-001","body":"Tes MyFlix Monitor"}'
+   unset BOT_TOKEN
+   Respons {"ok":true,"sent":2} berarti dua pesan tersimpan, bukan bukti
+   dua notifikasi push sampai. Periksa kedua percakapan dan notifikasi HP.
+   Ulang eventId yang sama: duplicate:true dan tidak ada pesan tambahan.
+7. Tes pengaturan, blokir, rotasi token, login/chat/media/panggilan/WA lama,
+   dan tampilan HP sebelum produksi. Push perlu konfigurasi VAPID serta izin
+   perangkat seperti sebelumnya. Jika staging berhasil, backup D1 produksi
+   dan deploy melalui repo lama tanpa mengganti binding database lama.
+   Jangan menyalin konfigurasi staging ke produksi.
+
+Database: 4 tabel baru tc_bots, tc_bot_recipients, tc_bot_blocks,
+tc_bot_events dan satu indeks, dibuat otomatis saat API bot pertama dipakai.
+Akun bot ditambahkan ke users; chat menggunakan tabel chat lama. Tidak ada
+DROP/ALTER tabel lama. Rollback kode: deploy kembali commit lama. Akun/pesan
+bot yang sudah dibuat tetap ada dalam database; jangan reset database.
+
+API: POST /api/bots/send memakai Bearer token 64 hex, body maksimal 1000
+karakter, kind offline/online/daily/test/custom, eventId 1-100 karakter.
+Pengiriman ke seluruh daftar pilihan yang tidak memblokir bot. Maksimal
+5 event per menit per bot, maksimal 10 penerima. Token disimpan sebagai hash.
+Token baru langsung menggantikan token lama. Bot nonaktif menolak pengiriman.
+EventId unik per bot, termasuk event yang memiliki nol penerima. Riwayat
+menampilkan event diterima, bukan bukti push terkirim. Jangan gunakan ID yang
+sama untuk event berbeda. Jika respons 429, boleh coba kembali dengan ID sama.
+
+Batas pengujian: pengujian SQLite lokal dan tes kontrak bawaan bukan
+pengujian D1 produksi, browser nyata, atau Web Push langsung. Struktur D1
+asli tidak diekspor dari Cloudflare. Belum diverifikasi terhadap constraint
+produksi atau kuota Workers Free. Bot belum mendukung balasan otomatis atau
+webhook. Pembuatan bot khusus admin sesuai konfigurasi admin yang sudah ada.
