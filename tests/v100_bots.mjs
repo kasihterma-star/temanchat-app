@@ -24,3 +24,10 @@ assert.equal((await send('7','online',rotated.token)).sent,1);assert.equal((awai
 assert.equal(sql.prepare('SELECT count(*) n FROM tc_direct_messages').get().n,6);
 assert.equal(sql.prepare('SELECT count(*) n FROM tc_direct_chats WHERE user_a=\'d\' OR user_b=\'d\'').get().n,0);
 console.log('PASS V10 bot authorization, CSRF, selected recipients, SQLite atomic send, idempotency, block, settings, rotation, rate limit');
+const {replyMyFlix}=await import('../src/myflix-reply.js');
+const chat=sql.prepare('SELECT id FROM tc_direct_chats WHERE user_a=? AND user_b=? OR user_a=? AND user_b=?').get(b.id,'c','c',b.id).id;
+let calls=0;env.MYFLIX_REPORTS={getReport:async text=>{calls++;assert.equal(text,'/status');return ['CPU 23%','RAM 44%'];}};
+await replyMyFlix(env,chat,b.id,'c','/status',async()=>true);assert.equal(calls,1);assert.equal(sql.prepare('SELECT COUNT(*) n FROM tc_direct_messages WHERE body IN (\'CPU 23%\',\'RAM 44%\') AND chat_id=?').get(chat).n,2);
+await replyMyFlix(env,chat,b.id,'b','/status',async()=>true);await replyMyFlix(env,chat,b.id,'d','/status',async()=>true);await replyMyFlix(env,chat,b.id,'c','/status',async()=>false);assert.equal(calls,1);
+await replyMyFlix(env,'wrong-chat',b.id,'c','/status',async()=>true);assert.equal(sql.prepare('SELECT COUNT(*) n FROM tc_direct_messages WHERE body IN (\'CPU 23%\',\'RAM 44%\')').get().n,2);
+console.log('PASS MyFlix private reply, multi-part, blocked/unselected, rate and conversation isolation');

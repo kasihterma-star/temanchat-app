@@ -1,3 +1,4 @@
+import {replyMyFlix} from './myflix-reply.js';
 import { handleBots } from './bots.js';
 import { handleWhatsApp } from './whatsapp.js';
 import { pushApi, sendPush, sendRingingCallPushes } from './push.js';
@@ -598,6 +599,7 @@ export default {
         const sent=await env.DB.prepare('INSERT INTO tc_direct_messages(chat_id,sender_id,body) VALUES(?,?,?) RETURNING id,created_at').bind(id,me.id,body).first();
         if(replyTo)await storeReply(env,sent.id,id,replyTo);
         const recipientId=access.user_a===me.id?access.user_b:access.user_a;
+        if(env.MYFLIX_REPORTS && ctx)ctx.waitUntil(replyMyFlix(env,id,recipientId,me.id,body,()=>rate('myflix-bot',Math.floor(now/60000),3)).catch(e=>console.error('MyFlix reply failed',e?.name)));
         // Jumlah unread dari D1 agar angka badge bukan sekadar jumlah notifikasi yang diterima.
         await ensureReceiptSchema(env);
         const badgeRow=await env.DB.prepare(`SELECT COUNT(*) AS n FROM tc_direct_messages m

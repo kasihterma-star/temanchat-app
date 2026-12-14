@@ -5,5 +5,6 @@
   "assets": {"directory":"./public","binding":"ASSETS","run_worker_first":["/api/*"]},
   "d1_databases": [{"binding":"DB","database_name":"temanchat-db","database_id":"15088769-07bf-4caa-bbc9-293550b5beea"}],
   "r2_buckets": [{"binding":"MEDIA","bucket_name":"temanchat-media"}],
-  "triggers": {"crons":["0 2 * * *","* * * * *"]}
+  "triggers": {"crons":["0 2 * * *","* * * * *"]},
+  "services": [{"binding":"MYFLIX_REPORTS","service":"myflix-server-monitor","entrypoint":"MyFlixReports"}]
 }
