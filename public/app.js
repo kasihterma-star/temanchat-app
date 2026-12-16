@@ -622,7 +622,20 @@ function addMessage(m){
  const menuButton=element('button','tc-message-more','⋯');menuButton.type='button';menuButton.title='Tindakan pesan';menuButton.setAttribute('aria-label','Tindakan pesan');
  const menu=element('div','tc-message-menu-items');menu.hidden=true;
  const reply=element('button','','↩ Balas pesan');reply.type='button';reply.onclick=()=>{beginReply(m);menu.hidden=true};
- menu.append(reply);menuButton.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
+ const copyText=async(text)=>{try{if(!navigator.clipboard?.writeText)throw Error('Clipboard');await navigator.clipboard.writeText(text);toast('Pesan disalin')}catch{window.prompt('Salin teks berikut:',text)}};
+ const copy=element('button','','Salin pesan');copy.type='button';copy.onclick=()=>{menu.hidden=true;void copyText(String(m.body||''))};
+ menu.append(reply,copy);
+ const botConfirm=active?.other_username==='myflix_monitor'&&m.sender_id!==me.id&&String(m.body||'').match(/^Konfirmasi (\/(?:start|stop|restart|autoon|autooff) [A-Za-z0-9][A-Za-z0-9_.-]{0,99}) dalam 2 menit: \/konfirmasi ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+ if(botConfirm){
+  const chatId=active.id, code=botConfirm[2], label=botConfirm[1];
+  const copyCode=element('button','','Salin kode konfirmasi');copyCode.type='button';copyCode.onclick=()=>{menu.hidden=true;void copyText('/konfirmasi '+code)};menu.append(copyCode);
+  const controls=element('div','tc-bot-confirm-actions');controls.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px';
+  const yes=element('button','','Konfirmasi'),no=element('button','','Batalkan');
+  for(const btn of [yes,no]){btn.type='button';btn.style.cssText='padding:6px 10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;cursor:pointer'}
+  async function action(cmd){if(active?.id!==chatId||active.other_username!=='myflix_monitor')return;if(cmd==='/konfirmasi'&&!window.confirm('Jalankan '+label+'?'))return;yes.disabled=no.disabled=true;try{await post('/api/chat/send',{conversationId:chatId,body:cmd+' '+code});toast('Perintah dikirim. Periksa balasan bot.');if(active?.id===chatId)await fetchMessages();await fetchChats()}catch(e){yes.disabled=no.disabled=false;toast(e.message)}}
+  yes.onclick=()=>void action('/konfirmasi');no.onclick=()=>void action('/batal');controls.append(yes,no);const created=typeof m.created_at==='string'?Date.parse(m.created_at.replace(' ','T')+(m.created_at.endsWith('Z')?'':'Z')):NaN;if(Number.isFinite(created)&&Date.now()-created>=120000){yes.disabled=no.disabled=true;controls.append(element('small','','Kode kedaluwarsa. Kirim ulang perintah.'))}b.append(controls);
+ }
+ menuButton.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden};
  menuWrap.append(menuButton,menu);b.append(menuWrap);
  // Touch-only swipe. Vertikal tetap scroll; arah horizontal menampilkan indikator Balas.
  const swipe={active:false,x:0,y:0,lastX:0,lastY:0,axis:null};
